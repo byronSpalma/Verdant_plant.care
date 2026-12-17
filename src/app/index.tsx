@@ -2,7 +2,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useRef, useState } from "react";
-import { Animated, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { Animated, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Icon from "@/components/Icon";
 import Logo from "@/components/Logo";
@@ -15,7 +15,7 @@ function Slide({ uri, active }: { uri: string; active: boolean }) {
   const opacity = useRef(new Animated.Value(active ? 1 : 0)).current;
 
   useEffect(() => {
-    Animated.timing(opacity, { toValue: active ? 1 : 0, duration: 1200, useNativeDriver: true }).start();
+    Animated.timing(opacity, { toValue: active ? 1 : 0, duration: 1200, useNativeDriver: Platform.OS !== "web" }).start();
   }, [active, opacity]);
 
   return <Animated.Image source={{ uri }} resizeMode="cover" style={[StyleSheet.absoluteFill, { opacity }]} />;
@@ -53,45 +53,54 @@ export default function Welcome() {
 
       <View style={[styles.top, { paddingTop: insets.top + 12 }]}>
         <Logo light />
-        <Pressable onPress={enter} style={styles.skip}>
+        <Pressable accessibilityRole="button" onPress={enter} style={styles.skip}>
           <Text style={styles.skipText}>Skip</Text>
         </Pressable>
       </View>
 
-      <View style={[styles.card, { marginBottom: Math.max(12, insets.bottom) }]}>
-        <View style={styles.eyebrow}>
-          <View style={styles.eyebrowLine} />
-          <Overline>Your home, in full bloom</Overline>
+      <ScrollView
+        contentContainerStyle={[
+          styles.content,
+          { paddingTop: insets.top + 80, paddingBottom: Math.max(12, insets.bottom) },
+        ]}
+      >
+        <View style={styles.card}>
+          <View style={styles.eyebrow}>
+            <View style={styles.eyebrowLine} />
+            <Overline>Your home, in full bloom</Overline>
+          </View>
+
+          <Text style={[styles.title, { fontSize: titleSize, lineHeight: titleSize * 1.05 }]}>
+            A better home{"\n"}for every plant.
+          </Text>
+
+          <Text style={styles.body}>
+            Identify, nurture, and find the perfect spot for every plant with a little help from nature and technology.
+          </Text>
+
+          <Pressable accessibilityRole="button" onPress={enter} style={styles.primary}>
+            <Text style={styles.primaryText}>Log in</Text>
+            <Icon name="arrow" size={20} color={colors.white} />
+          </Pressable>
+          <Pressable accessibilityRole="button" onPress={enter} style={styles.secondary}>
+            <Text style={styles.secondaryText}>Create an account</Text>
+          </Pressable>
+
+          <View accessibilityRole="radiogroup" accessibilityLabel="Choose background image" style={styles.dots}>
+            {photos.hero.map((_, i) => (
+              <Pressable
+                key={i}
+                hitSlop={8}
+                onPress={() => setSlide(i)}
+                accessibilityLabel={`Show image ${i + 1}`}
+                accessibilityRole="radio"
+                aria-checked={i === slide}
+                style={[styles.dot, i === slide && styles.dotActive]}
+              />
+            ))}
+          </View>
         </View>
-
-        <Text style={[styles.title, { fontSize: titleSize, lineHeight: titleSize * 1.05 }]}>
-          A better home{"\n"}for every plant.
-        </Text>
-
-        <Text style={styles.body}>
-          Identify, nurture, and find the perfect spot for every plant with a little help from nature and technology.
-        </Text>
-
-        <Pressable onPress={enter} style={styles.primary}>
-          <Text style={styles.primaryText}>Log in</Text>
-          <Icon name="arrow" size={20} color={colors.white} />
-        </Pressable>
-        <Pressable onPress={enter} style={styles.secondary}>
-          <Text style={styles.secondaryText}>Create an account</Text>
-        </Pressable>
-
-        <View style={styles.dots}>
-          {photos.hero.map((_, i) => (
-            <Pressable
-              key={i}
-              hitSlop={8}
-              onPress={() => setSlide(i)}
-              accessibilityLabel={`Show image ${i + 1}`}
-              style={[styles.dot, i === slide && styles.dotActive]}
-            />
-          ))}
-        </View>
-      </View>
+      </ScrollView>
     </View>
   );
 }
@@ -108,6 +117,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 24,
     paddingBottom: 16,
+    zIndex: 1,
   },
   skip: {
     backgroundColor: "rgba(255,255,255,0.14)",
@@ -118,9 +128,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 17,
   },
   skipText: { color: colors.white, fontFamily: fonts.bodyMedium, fontSize: 13 },
+  content: { flexGrow: 1, justifyContent: "flex-end", paddingHorizontal: 12 },
   card: {
     backgroundColor: colors.cream,
-    marginHorizontal: 12,
+    alignSelf: "center",
+    width: "100%",
+    maxWidth: 560,
     borderRadius: 28,
     paddingTop: 34,
     paddingHorizontal: 26,

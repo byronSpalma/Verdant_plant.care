@@ -15,6 +15,14 @@ npx expo start
 Skanna QR-koden med Expo Go på telefonen.
 Om Node.js just har installerats kan du behöva starta om VS Code innan kommandona fungerar.
 
+För att förhandsvisa appen i en webbläsare med automatisk uppdatering:
+
+```powershell
+npm run web
+```
+
+Öppna adressen som visas i terminalen. Expo kör webbservern; VS Codes Live Server behövs inte.
+
 ## Struktur
 
 ```
