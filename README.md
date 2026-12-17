@@ -1,26 +1,19 @@
 # Verdant – Expo-port av Figma-prototypen
 
 Innehåll: `src/` (rutter i `src/app/`, komponenter, tema och mockdata).
-Testat mot Expo SDK 58: `tsc --noEmit` utan fel och Android-bundling med Metro lyckas.
+Projektet använder Expo SDK 58.
 
 ## Kom igång
 
-```bash
-npx create-expo-app@latest verdant --template default
-cd verdant
+Installera [Node.js LTS](https://nodejs.org/) och öppna en terminal i projektmappen:
 
-# Ta bort mallens exempelkod och lägg in denna src/
-rm -rf src
-cp -r /sökväg/till/denna/mapp/src ./src
-
-# Beroenden (expo install väljer versioner som matchar din SDK)
-npx expo install expo-linear-gradient react-native-svg expo-font expo-splash-screen \
-  @expo-google-fonts/manrope @expo-google-fonts/dm-sans
-
+```powershell
+npm install
 npx expo start
 ```
 
 Skanna QR-koden med Expo Go på telefonen.
+Om Node.js just har installerats kan du behöva starta om VS Code innan kommandona fungerar.
 
 ## Struktur
 
